@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 import argparse
 import logging
+import pathlib
 import subprocess
 from tempfile import TemporaryDirectory
 
@@ -40,7 +41,8 @@ if __name__ == "__main__":
     parser.add_argument("-a", "--audioquality", help="Audioquality like 50kbps")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
+        tmppath=pathlib.Path(tmp).absolute()
         download_video(args.url, tmp, args.resolution, args.audioquality)
-        subprocess.run(f"ffmpeg -y -i {tmp + "/video.mp4"} -i {tmp + "/audio.mp4"} -c:v copy -c:a copy {args.output}",
+        subprocess.run(f"ffmpeg -y -i {tmppath.joinpath("video.mp4")} -i {tmppath.joinpath("audio.mp4")} -c:v copy -c:a copy {args.output}",
                        shell=True,
                        check=True)
