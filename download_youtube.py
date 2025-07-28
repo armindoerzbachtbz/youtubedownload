@@ -10,6 +10,9 @@ from pytubefix import YouTube
 logging.basicConfig(level=logging.INFO)
 
 
+class ResNotFoundException(Exception):
+    pass
+
 def download_video(url, tmpdir, resolution=None, audiores=None):
     # Create YouTube object
     yt = YouTube(url, use_oauth=False)
@@ -20,14 +23,14 @@ def download_video(url, tmpdir, resolution=None, audiores=None):
     if videostreams:
         videostreams.order_by('resolution').desc().first().download(output_path=tmpdir, filename="video.mp4")
     else:
-        raise Exception("No Video for resolution found")
+        raise ResNotFoundException("No Video for resolution found")
     audiostreams = yt.streams.filter(mime_type='audio/mp4')
     if audiores:
         audiostreams = audiostreams.filter(abr=audiores)
     if audiostreams:
         audiostreams.order_by('abr').desc().first().download(output_path=tmpdir, filename="audio.mp4")
     else:
-        raise Exception("No Audio for resolution found")
+        raise ResNotFoundException("No Audio for resolution found")
     logging.info("Download completed!")
 
 def list_available_resolution(url):
@@ -43,8 +46,6 @@ def list_available_resolution(url):
 
 
 if __name__ == "__main__":
-    # video_url = input("Enter YouTube video URL: ")
-    # save_directory = input("Enter save directory (leave blank for current directory): ") or "."
     parser = argparse.ArgumentParser(description="Download YouTube videos.")
     parser.add_argument("url", help="YouTube video URL")
     parser.add_argument("-o", "--output", help="outputfile", default="output.mp4")
