@@ -28,7 +28,7 @@ sonarqube:
     name: sonarsource/sonar-scanner-cli:latest
     entrypoint: [""]
   script:
-    - sonar-scanner -Dsonar.projectKey=your_project_key -Dsonar.sources=. -Dsonar.python.coverage.reportPaths=coverage.xml -Dsonar.host.url=$SONAR_HOST_URL -Dsonar.login=$SONAR_TOKEN
+    - sonar-scanner -Dsonar.python.coverage.reportPaths=coverage.xml
   dependencies:
     - test
   only:
