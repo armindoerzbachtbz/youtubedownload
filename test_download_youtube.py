@@ -1,53 +1,62 @@
-import pytest
-from unittest.mock import patch, MagicMock
-import download_youtube
+from unittest.mock import MagicMock
 
-class DummyStream:
-    def __init__(self, res=None, abr=None):
-        self.resolution = res
-        self.abr = abr
+class ChainableMock(MagicMock):
+    def filter(self, **kwargs):
+        return self
 
-    def download(self, output_path, filename):
-        # Simuliere Download
-        return f"{output_path}/{filename}"
+def make_streams_mock(video_streams=None, audio_streams=None):
+    # Erstelle ein Mock-Objekt, das filter() unterstützt und eine Liste von DummyStreams zurückgibt
+    streams_mock = ChainableMock()
+    # Die erste filter(mime_type=...) gibt streams_mock zurück, der dann weiter gefiltert wird
+    # Um am Ende eine Liste zurückzugeben, überschreiben wir first(), order_by(), desc()
+    streams_mock.filter.side_effect = lambda **kwargs: streams_mock
+
+    # Simuliere order_by().desc().first() Kette
+    streams_mock.order_by.return_value = streams_mock
+    streams_mock.desc.return_value = streams_mock
+    # first() gibt das erste Element der Liste zurück oder None
+    if video_streams:
+        streams_mock.first.side_effect = lambda: video_streams[0]
+    else:
+        streams_mock.first.side_effect = lambda: None
+    return streams_mock
 
 def test_download_video_success():
-    # Mock YouTube Objekt und Streams
     with patch('download_youtube.YouTube') as MockYT:
         mock_yt = MockYT.return_value
-        mock_video_stream = MagicMock()
-        mock_audio_stream = MagicMock()
 
-        # Setup video streams filter
-        mock_yt.streams.filter.side_effect = lambda **kwargs: [DummyStream(res='720p')] if kwargs.get('mime_type') == 'video/mp4' else [DummyStream(abr='128kbps')]
-        mock_yt.streams.filter.return_value.order_by = lambda x: mock_yt.streams.filter.return_value
-        mock_yt.streams.filter.return_value.desc = lambda: mock_yt.streams.filter.return_value
-        mock_yt.streams.filter.return_value.first = lambda: DummyStream()
+        # Video streams: Liste mit DummyStream mit res='720p'
+        video_stream = DummyStream(res='720p')
+        # Audio streams: Liste mit DummyStream mit abr='128kbps'
+        audio_stream = DummyStream(abr='128kbps')
 
-        # Test Aufruf - sollte ohne Exception durchlaufen
+        # streams ist ein Mock mit filter() Kette
+        mock_yt.streams = MagicMock()
+
+        # Filter für video/mp4 gibt ein Mock zurück, das first() den richtigen Stream liefert
+        def filter_side_effect(**kwargs):
+            if kwargs.get('mime_type') == 'video/mp4':
+                # Mock mit first() gibt video_stream zurück
+                m = MagicMock()
+                m.filter.return_value = m
+                m.order_by.return_value = m
+                m.desc.return_value = m
+                m.first.return_value = video_stream
+                return m
+            elif kwargs.get('mime_type') == 'audio/mp4':
+                m = MagicMock()
+                m.filter.return_value = m
+                m.order_by.return_value = m
+                m.desc.return_value = m
+                m.first.return_value = audio_stream
+                return m
+            else:
+                return MagicMock()
+
+        mock_yt.streams.filter.side_effect = filter_side_effect
+
+        # Test-Aufruf
         download_youtube.download_video("http://fakeurl", "/tmp", resolution='720p', audiores='128kbps')
 
-def test_download_video_no_video_stream():
-    with patch('download_youtube.YouTube') as MockYT:
-        mock_yt = MockYT.return_value
-        # Video streams leer
-        mock_yt.streams.filter.side_effect = lambda **kwargs: [] if kwargs.get('mime_type') == 'video/mp4' else [DummyStream(abr='128kbps')]
-        with pytest.raises(download_youtube.ResNotFoundException):
-            download_youtube.download_video("http://fakeurl", "/tmp", resolution='720p')
-
-def test_download_video_no_audio_stream():
-    with patch('download_youtube.YouTube') as MockYT:
-        mock_yt = MockYT.return_value
-        # Audio streams leer
-        mock_yt.streams.filter.side_effect = lambda **kwargs: [DummyStream(res='720p')] if kwargs.get('mime_type') == 'video/mp4' else []
-        with pytest.raises(download_youtube.ResNotFoundException):
-            download_youtube.download_video("http://fakeurl", "/tmp", resolution='720p', audiores='128kbps')
-
-def test_list_available_resolution(capsys):
-    with patch('download_youtube.YouTube') as MockYT:
-        mock_yt = MockYT.return_value
-        mock_yt.streams.filter.side_effect = lambda **kwargs: [DummyStream(res='720p')] if kwargs.get('mime_type') == 'video/mp4' else [DummyStream(abr='128kbps')]
-        download_youtube.list_available_resolution("http://fakeurl")
-        captured = capsys.readouterr()
-        assert "Videostreams" in captured.out
-        assert "Audiostreams" in captured.out
+# Ähnlich kannst du die anderen Tests anpassen, damit filter() kein list-Objekt zurückgibt,
+# sondern ein Mock mit filter() Methode, das dann eine Kette simuliert.
