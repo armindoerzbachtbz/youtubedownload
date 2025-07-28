@@ -45,6 +45,7 @@ def list_available_resolution(url):
        print(s)
 
 
+# Here Starts Main
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Download YouTube videos.")
     parser.add_argument("url", help="YouTube video URL")
