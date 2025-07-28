@@ -11,13 +11,12 @@ cache:
   paths:
     - .cache/pip
 
-before_script:
-  - python -m pip install --upgrade pip
-  - pip install -r requirements.txt
-  - pip install pytest pytest-cov
-
 test:
   stage: test
+  before_script:
+    - python -m pip install --upgrade pip
+    - pip install -r requirements.txt
+    - pip install pytest pytest-cov
   script:
     - pytest --cov=download_youtube --cov-report=xml:coverage.xml --cov-report=term test_download_youtube.py
   artifacts:
