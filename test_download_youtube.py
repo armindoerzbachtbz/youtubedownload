@@ -1,4 +1,17 @@
-from unittest.mock import MagicMock
+
+import pytest
+from unittest.mock import patch, MagicMock
+import download_youtube
+
+class DummyStream:
+    def __init__(self, res=None, abr=None):
+        self.resolution = res
+        self.abr = abr
+
+    def download(self, output_path, filename):
+        # Simuliere Download
+        return f"{output_path}/{filename}"
+
 
 class ChainableMock(MagicMock):
     def filter(self, **kwargs):
@@ -57,6 +70,3 @@ def test_download_video_success():
 
         # Test-Aufruf
         download_youtube.download_video("http://fakeurl", "/tmp", resolution='720p', audiores='128kbps')
-
-# Ähnlich kannst du die anderen Tests anpassen, damit filter() kein list-Objekt zurückgibt,
-# sondern ein Mock mit filter() Methode, das dann eine Kette simuliert.
