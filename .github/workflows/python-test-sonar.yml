@@ -46,17 +46,18 @@ jobs:
     needs: test
     container:
       image: sonarsource/sonar-scanner-cli:latest
-      options: --entrypoint ""
+      options: --entrypoint "" -v ${{ github.workspace }}:/github/workspace
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
-
-#      - name: Download coverage artifact
-#        uses: actions/download-artifact@v4
-#        with:
-#          name: coverage-report
-#          path: .
-
+  
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v3
+        with:
+          name: coverage-report
+          path: .
+  
       - name: Run SonarQube scanner
-        run: sonar-scanner
+        run: sonar-scanner -Dsonar.python.coverage.reportPaths=coverage.xml
+        working-directory: /github/workspace
 
