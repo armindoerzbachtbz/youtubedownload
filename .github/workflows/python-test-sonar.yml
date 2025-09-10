@@ -51,12 +51,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v3
 
-      - name: Download coverage artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: coverage-report
-          path: .
+#      - name: Download coverage artifact
+#        uses: actions/download-artifact@v4
+#        with:
+#          name: coverage-report
+#          path: .
 
       - name: Run SonarQube scanner
-        run: sonar-scanner -Dsonar.python.coverage.reportPaths=coverage.xml
+        run: sonar-scanner
 
