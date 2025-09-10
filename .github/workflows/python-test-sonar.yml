@@ -50,12 +50,14 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v3
+        with:
+          path: /github/workspace
   
       - name: Download coverage artifact
         uses: actions/download-artifact@v4
         with:
           name: coverage-report
-          path: .
+          path: /github/workspace
   
       - name: Run SonarQube scanner
         run: sonar-scanner -Dsonar.python.coverage.reportPaths=coverage.xml
