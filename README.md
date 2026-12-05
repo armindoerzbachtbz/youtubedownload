@@ -1,7 +1,7 @@
 # Youtubedownload
 
-use it with no-auth:
-./download_youtube.py -l --no-auth "https://www.youtube.com/watch?zxasdfadfaf"
+use it with no-oauth:
+./download_youtube.py -l --no-oauth "https://www.youtube.com/watch?zxasdfadfaf"
 ./download_youtube.py -r 720p -a 48kbps --no-oauth -o output.mp4 "https://www.youtube.com/watch?zxasdfadfaf"
 
 
